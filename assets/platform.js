@@ -85,7 +85,7 @@
     `<a class="xb-btn-o" href="${esc(dlHref(i.url))}" download aria-label="${esc(L("Download ","下载 ")+i.title+(meta?" ("+meta+")":""))}">${dl}<span>${L(type==="PDF"?"Download PDF":"Download",type==="PDF"?"下载PDF":"下载")}</span></a></div></li>`}).join("");
   dlBox.closest(".xb-dl-sec")?.classList.remove("is-empty")}).catch(()=>{});
 
- // Booths are arranged with the exhibition PIC: WhatsApp / WeChat buttons from CMS › Exhibition › Booth PIC contact (never hardcoded).
+ // Booths are arranged with the exhibition PIC: WhatsApp / WeChat buttons from CMS › Exhibition › PIC contacts (never hardcoded).
  const pic=document.querySelector("[data-booth-pic]");
  if(pic&&!onPreview)fetch(`${api}/booth-contact`,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(c=>{
   if(!c?.available)return;
@@ -142,7 +142,7 @@
  if(dir&&!onPreview){const list=dir.querySelector("ul"),search=dir.querySelector("input"),cat=dir.querySelector("select"),empty=dir.querySelector("[data-empty]");
   const load=async()=>{try{const q=new URLSearchParams({q:search.value,category:cat.value});const r=await fetch(`${api}/exhibitors?${q}`);if(!r.ok)return;const j=await r.json();
    if(cat.options.length<=1)j.categories.forEach(c=>cat.add(new Option(c,c)));
-   list.innerHTML=j.exhibitors.map(e=>`<li class="cms-partner"><strong>${esc(e.name)}</strong><span>${L("Booth","展位")} ${esc(e.boothNo)}${e.halls.length?" · "+L("Hall","展馆")+" "+esc(e.halls.join(", ")):""}</span></li>`).join("");
+   list.innerHTML=j.exhibitors.map(e=>`<li class="cms-partner"><strong>${esc(e.name)}</strong><span>${e.boothNo?L("Booth","展位")+" "+esc(e.boothNo):""}${e.halls.length?" · "+L("Hall","展馆")+" "+esc(e.halls.join(", ")):""}</span></li>`).join("");
    empty.hidden=j.exhibitors.length>0;dir.hidden=false}catch{}};
   let t;search.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(load,250)});cat.addEventListener("change",load);load()}
 
