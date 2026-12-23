@@ -34,10 +34,6 @@
  if(main&&location.pathname.replace(/\/$/,"")&&!document.querySelector("nav.breadcrumb")){const h=document.querySelector("main h1");if(h){const nav=document.createElement("nav");nav.className="breadcrumb container";nav.setAttribute("aria-label","Breadcrumb");
   nav.innerHTML=`<ol><li><a href="${lang==="zh"?"/zh/":"/"}">${lang==="zh"?"首页":"Home"}</a></li><li aria-current="page">${esc(h.textContent.trim().slice(0,80))}</li></ol>`;main.prepend(nav)}}
 
- // FR-030: keep UTM attribution for the session (non-sensitive).
- try{const q=new URLSearchParams(location.search);const utm={};["utm_source","utm_medium","utm_campaign"].forEach(k=>{const v=q.get(k);if(v)utm[k]=v.slice(0,100)});if(Object.keys(utm).length)sessionStorage.setItem("imdx-utm",JSON.stringify(utm))}catch{}
- const utm=()=>{try{return JSON.parse(sessionStorage.getItem("imdx-utm")||"{}")}catch{return {}}};
-
  // FR-003: countdown to 26 May 2027 09:00 WIB; honest states once started/ended.
  const START=Date.parse("2027-05-26T09:00:00+07:00"),END=Date.parse("2027-05-28T18:00:00+07:00");
  document.querySelectorAll("[data-countdown]").forEach(el=>{
@@ -51,8 +47,6 @@
  });
 
  // FR-005/009/035: published CMS items replace static fallbacks; drafts never reach the browser.
- // FR-017: partnership CTA preselects the enquiry topic on the contact page.
- const topic=new URLSearchParams(location.search).get("topic");
  // Downloads: a file card with a PDF / document icon so it is obvious the file can be downloaded.
  const fileExt=i=>{const t=String(i.fileType||"").toUpperCase().replace(/^.*\//,"");const fromUrl=(String(i.url||"").split("?")[0].match(/\.([a-z0-9]{2,5})$/i)||[])[1];return (t==="APPLICATION/PDF"?"PDF":t)||(fromUrl||"FILE").toUpperCase()};
  const fileIcon=ext=>`<svg class="dl-icon" viewBox="0 0 40 48" aria-hidden="true" focusable="false"><path d="M6 1h20l13 13v29a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4z" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M26 1v9a4 4 0 0 0 4 4h9" fill="none" stroke="currentColor" stroke-width="2"/><rect x="0" y="25" width="30" height="14" rx="3" fill="currentColor"/><text x="15" y="35.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial,sans-serif">${esc(ext.slice(0,4))}</text></svg>`;
@@ -86,56 +80,22 @@
   dlBox.closest(".xb-dl-sec")?.classList.remove("is-empty")}).catch(()=>{});
 
  // Booths are arranged with the exhibition PIC: WhatsApp / WeChat buttons from CMS › Exhibition › PIC contacts (never hardcoded).
- const pic=document.querySelector("[data-booth-pic]");
- if(pic&&!onPreview)fetch(`${api}/booth-contact`,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(c=>{
-  if(!c?.available)return;
+ // data-booth-pic="message" is "Send us a message" on the Contact page: shown to everyone. Elsewhere visitors sign in or register first.
+ const pic=document.querySelector("[data-booth-pic]"),toAll=pic?.dataset.boothPic==="message";
+ if(pic&&!onPreview)fetch(`${api}/booth-contact${toAll?"?for=message":""}`,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(c=>{
+  if(!c?.available){if(toAll){pic.textContent=L("Our WhatsApp and WeChat contact will be published soon. Please use the contact details on this page.","WhatsApp和微信联系方式即将公布，请先使用本页的联系信息。");pic.hidden=false}return}
   // The server sends the contact only to signed-in customers with complete details; everyone else signs in or registers first.
   if(c.access!=="OK"){const login=c.access==="LOGIN",next=encodeURIComponent((lang==="zh"?"/zh":"")+"/exhibitors/#booth-contact");
    pic.innerHTML=`<p>${login?L("Sign in or create an account to contact our exhibition PIC.","请先登录或注册账户，再联系展会负责人。"):L("Complete your details to see the contact of our exhibition PIC.","请先完善您的资料，再查看展会负责人的联系方式。")}</p><div class="booth-pic-actions">`+
     (login?`<a class="booth-pic-login" href="/account?signup=1&next=${next}">${L("Create an account","注册账户")}</a><a class="booth-pic-login is-secondary" href="/account?next=${next}">${L("Sign in","登录")}</a>`:`<a class="booth-pic-login" href="/account?tab=booth">${L("Complete my details","完善资料")}</a>`)+`</div>`;
    pic.hidden=false;if(location.hash==="#booth-contact")pic.scrollIntoView({block:"center"});return}
-  const wa=/^https:\/\/wa\.me\/\d+$/.test(c.whatsappUrl||"")?c.whatsappUrl+"?text="+encodeURIComponent(L("Hello, I would like to ask about a booth at IMDX 2027.","您好，我想咨询IMDX 2027的展位。")):"";
+  const wa=/^https:\/\/wa\.me\/\d+$/.test(c.whatsappUrl||"")?c.whatsappUrl+"?text="+encodeURIComponent(toAll?L("Hello, I have a question about IMDX 2027.","您好，我想咨询IMDX 2027。"):L("Hello, I would like to ask about a booth at IMDX 2027.","您好，我想咨询IMDX 2027的展位。")):"";
   pic.innerHTML=`<p>${c.name?`${L("Exhibition PIC:","展会负责人：")} <strong>${esc(c.name)}</strong>`:L("Contact our exhibition PIC","联系展会负责人")}</p><div class="booth-pic-actions">`+
    (wa?`<a class="booth-pic-wa" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">${L("Chat on WhatsApp","WhatsApp联系")}<small>${esc(c.whatsapp)}</small></a>`:"")+
    (c.wechatId?`<button type="button" class="booth-pic-wechat">${L("Copy WeChat ID","复制微信号")}<small>${esc(c.wechatId)}</small></button>`:"")+`</div><p role="status" class="booth-pic-status"></p>`;
   pic.querySelector(".booth-pic-wechat")?.addEventListener("click",async()=>{const st=pic.querySelector(".booth-pic-status");
    try{await navigator.clipboard.writeText(c.wechatId);st.textContent=L("WeChat ID copied. Open WeChat and search for it to add the PIC.","微信号已复制。请打开微信搜索并添加。")}catch{st.textContent=L("Search for this ID in WeChat: ","请在微信中搜索：")+c.wechatId}});
   pic.hidden=false;if(location.hash==="#booth-contact")pic.scrollIntoView({block:"center"})}).catch(()=>{});
-
- // FR-010/024/026/027: contact & partnership form → lead inbox (consent required, honeypot, server validation).
- const host=document.getElementById("imdx-contact-form");
- if(host){
-  host.innerHTML=`<h2>${lang==="zh"?"发送留言":"Send us a message"}</h2>
-  <form novalidate class="imdx-lead-form">
-   <label>${lang==="zh"?"咨询类型":"Topic"}<select name="leadType"><option value="CONTACT">${L("General enquiry","一般咨询")}</option><option value="EXHIBITOR">${L("Exhibiting","参展咨询")}</option><option value="PARTNER">${L("Partnership","合作伙伴")}</option><option value="SPONSOR">${L("Sponsorship","赞助")}</option></select></label>
-   <label>${lang==="zh"?"姓名":"Full name"} *<input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
-   <label>Email *<input name="email" type="email" required autocomplete="email"></label>
-   <label>${lang==="zh"?"公司":"Company"}<input name="company" maxlength="180" autocomplete="organization"></label>
-   <label>${lang==="zh"?"电话":"Phone"}<input name="phone" maxlength="40" autocomplete="tel"></label>
-   <label>${lang==="zh"?"留言内容":"Message"} *<textarea name="message" required minlength="10" maxlength="3000" rows="5"></textarea></label>
-   <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-   <label class="consent"><input type="checkbox" name="consent" required> ${lang==="zh"?"我同意按照":"I agree to the processing of my data under the"} <a href="${lang==="zh"?"/zh/privacy/":"/privacy/"}" target="_blank" rel="noopener">${lang==="zh"?"隐私声明处理我的数据":"privacy notice"}</a>. *</label>
-   <p class="form-status" role="status" aria-live="polite"></p>
-   <button type="submit" class="btn btn-orange">${lang==="zh"?"发送":"Send message"} <span>↗</span></button>
-  </form>`;
-  const form=host.querySelector("form"),status=host.querySelector(".form-status");
-  if(topic&&["CONTACT","EXHIBITOR","PARTNER","SPONSOR"].includes(topic))form.elements.namedItem("leadType").value=topic;
-  form.addEventListener("submit",async e=>{e.preventDefault();
-   form.querySelectorAll("[aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));
-   if(onPreview){status.textContent=L("This static preview cannot send messages. Please use the official event domain.","此静态预览无法发送留言，请使用官方活动网站。");return}
-   const fd=new FormData(form),u=utm();
-   const body={leadType:fd.get("leadType"),name:fd.get("name"),email:fd.get("email"),message:fd.get("message"),consent:fd.get("consent")==="on",
-    ...(fd.get("company")?{company:fd.get("company")}:{}),...(fd.get("phone")?{phone:fd.get("phone")}:{}),...(fd.get("website")?{website:fd.get("website")}:{}),
-    ...(u.utm_source?{utmSource:u.utm_source}:{}),...(u.utm_medium?{utmMedium:u.utm_medium}:{}),...(u.utm_campaign?{utmCampaign:u.utm_campaign}:{})};
-   if(!body.consent){body.consent=undefined}
-   const btn=form.querySelector("button");btn.disabled=true;status.textContent=lang==="zh"?"正在发送…":"Sending…";
-   try{const r=await fetch(`${api}/leads`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
-    if(r.ok){form.reset();status.textContent=`${j.message} Reference: ${j.reference}`;}
-    else if(j.issues){j.issues.forEach(i=>form.elements.namedItem(i.field)?.setAttribute("aria-invalid","true"));status.textContent=j.issues.map(i=>i.message).join(" · ");}
-    else status.textContent=j.message||L("Sorry, the message could not be sent.","抱歉，留言发送失败。");
-   }catch{status.textContent=L("Network error — please try again.","网络错误，请重试。")}finally{btn.disabled=false}
-  });
- }
 
  // FR-014/FR-110: exhibitor directory (approved names only, booth numbers from assignments).
  const dir=document.querySelector("[data-exhibitor-directory]");
