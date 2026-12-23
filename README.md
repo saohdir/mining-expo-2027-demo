@@ -10,9 +10,9 @@ The companion [mining-expo-2027-backend](https://github.com/saohdir/mining-expo-
 
 ## Monetary and admission policy
 
-- **No Midtrans, QRIS or automatic payment gateway**. Finance verifies organizer-issued manual bank transfers.
+- **Paid conferences: Midtrans or manual bank transfer**, chosen by the customer in the backend account. This static site never handles payments.
 - No payment form, customer database, or QR scanner is served by GitHub Pages.
-- Each exhibitor booth request specifies preferred units and custom m² but is not an automatic hold or assignment.
+- Booths are arranged with the exhibition PIC by WhatsApp or WeChat. The contact comes from the CMS (`/api/public/booth-contact`) and is never hardcoded here.
 - Real attendee QR verification happens exclusively in the authenticated CMS.
 - Public UAT registration remains disabled until organizer sign-off; don't add fake payment/QR modals.
 
