@@ -45,6 +45,9 @@
 .booth-pic-wa{background:#0b7a3e;border:1px solid #0b7a3e;color:#fff}.booth-pic-wa:hover{background:#096433}
 .booth-pic-wechat{background:#fff;border:1px solid #d9cbc2;color:var(--xb-ink)}.booth-pic-wechat:hover{background:#faf6f3}
 .booth-pic-wa:focus-visible,.booth-pic-wechat:focus-visible{outline:3px solid #c2410c;outline-offset:2px}
+.booth-pic a.booth-pic-login{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 22px;border:1px solid #c2410c;border-radius:12px;background:#c2410c;color:#fff;font-size:15px;font-weight:700;text-decoration:none}.booth-pic a.booth-pic-login:hover{background:#9a3412;border-color:#9a3412}
+.booth-pic a.booth-pic-login.is-secondary{background:#fff;border-color:#d9cbc2;color:var(--xb-ink)}.booth-pic a.booth-pic-login.is-secondary:hover{background:#faf6f3}
+.booth-pic a.booth-pic-login:focus-visible{outline:3px solid #c2410c;outline-offset:2px}
 .booth-pic-actions small{font-weight:500;font-size:13px}
 .xb-reserve-points{position:relative;z-index:1;display:grid;gap:22px;padding-left:clamp(16px,2.5vw,36px);border-left:2px solid #e4cfc2}
 .xb-reserve-points li{display:flex;gap:16px;align-items:center}
