@@ -89,13 +89,18 @@
  const pic=document.querySelector("[data-booth-pic]");
  if(pic&&!onPreview)fetch(`${api}/booth-contact`,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(c=>{
   if(!c?.available)return;
+  // The server sends the contact only to signed-in customers with complete details; everyone else signs in or registers first.
+  if(c.access!=="OK"){const login=c.access==="LOGIN",next=encodeURIComponent((lang==="zh"?"/zh":"")+"/exhibitors/#booth-contact");
+   pic.innerHTML=`<p>${login?L("Sign in or create an account to contact our exhibition PIC.","请先登录或注册账户，再联系展会负责人。"):L("Complete your details to see the contact of our exhibition PIC.","请先完善您的资料，再查看展会负责人的联系方式。")}</p><div class="booth-pic-actions">`+
+    (login?`<a class="booth-pic-login" href="/account?signup=1&next=${next}">${L("Create an account","注册账户")}</a><a class="booth-pic-login is-secondary" href="/account?next=${next}">${L("Sign in","登录")}</a>`:`<a class="booth-pic-login" href="/account?tab=booth">${L("Complete my details","完善资料")}</a>`)+`</div>`;
+   pic.hidden=false;if(location.hash==="#booth-contact")pic.scrollIntoView({block:"center"});return}
   const wa=/^https:\/\/wa\.me\/\d+$/.test(c.whatsappUrl||"")?c.whatsappUrl+"?text="+encodeURIComponent(L("Hello, I would like to ask about a booth at IMDX 2027.","您好，我想咨询IMDX 2027的展位。")):"";
   pic.innerHTML=`<p>${c.name?`${L("Exhibition PIC:","展会负责人：")} <strong>${esc(c.name)}</strong>`:L("Contact our exhibition PIC","联系展会负责人")}</p><div class="booth-pic-actions">`+
    (wa?`<a class="booth-pic-wa" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">${L("Chat on WhatsApp","WhatsApp联系")}<small>${esc(c.whatsapp)}</small></a>`:"")+
    (c.wechatId?`<button type="button" class="booth-pic-wechat">${L("Copy WeChat ID","复制微信号")}<small>${esc(c.wechatId)}</small></button>`:"")+`</div><p role="status" class="booth-pic-status"></p>`;
   pic.querySelector(".booth-pic-wechat")?.addEventListener("click",async()=>{const st=pic.querySelector(".booth-pic-status");
    try{await navigator.clipboard.writeText(c.wechatId);st.textContent=L("WeChat ID copied. Open WeChat and search for it to add the PIC.","微信号已复制。请打开微信搜索并添加。")}catch{st.textContent=L("Search for this ID in WeChat: ","请在微信中搜索：")+c.wechatId}});
-  pic.hidden=false}).catch(()=>{});
+  pic.hidden=false;if(location.hash==="#booth-contact")pic.scrollIntoView({block:"center"})}).catch(()=>{});
 
  // FR-010/024/026/027: contact & partnership form → lead inbox (consent required, honeypot, server validation).
  const host=document.getElementById("imdx-contact-form");
