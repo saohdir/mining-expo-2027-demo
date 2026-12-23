@@ -26,11 +26,6 @@
 @media(prefers-reduced-motion:reduce){.icee-slide.active,.icee-motion-slide{animation:none!important}.icee-motion-slide:first-child{opacity:1!important}.icee-motion-slide:nth-child(n+2){opacity:0!important}}
 
 /* PRD v1.4 platform integration */
-.imdx-lead-form{display:grid;gap:14px;max-width:640px}.imdx-lead-form label{display:grid;gap:6px;font-weight:600}
-.imdx-lead-form input,.imdx-lead-form select,.imdx-lead-form textarea{font:inherit;padding:10px 12px;border:1px solid #d8c2b2;border-radius:8px}
-.imdx-lead-form [aria-invalid=true]{border-color:#b3261e;outline:2px solid #b3261e}
-.imdx-lead-form .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
-.imdx-lead-form .consent{display:flex;gap:8px;align-items:flex-start;font-weight:400}
 .cms-list{list-style:none;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .cms-partner img{max-width:160px;max-height:80px;object-fit:contain;display:block}.cms-partner span{display:block;font-size:.85em;opacity:.8}
 .hero-countdown{font-variant-numeric:tabular-nums}
@@ -51,3 +46,14 @@ body.auth-popup-open{overflow:hidden}
 .auth-popup-close:hover{background:#F2F4F7}.auth-popup-close:focus-visible{outline:3px solid #c2410c;outline-offset:2px}
 @keyframes auth-fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.auth-popup{animation:none}.auth-popup-panel iframe{transition:none}}
+/* WhatsApp / WeChat buttons of the exhibition PIC (Exhibitors and Contact pages). */
+.booth-pic{margin-top:20px}.booth-pic p{margin:0 0 10px!important;font-size:15px}.booth-pic .booth-pic-status:empty{display:none}.booth-pic .booth-pic-status{margin:10px 0 0!important;font-size:14px}
+.booth-pic-actions{display:flex;flex-wrap:wrap;gap:10px}
+.booth-pic-wa,.booth-pic-wechat{display:inline-flex;flex-direction:column;justify-content:center;min-height:50px;padding:8px 18px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;line-height:1.25;text-align:left;text-decoration:none;cursor:pointer}
+.booth-pic-wa{background:#0b7a3e;border:1px solid #0b7a3e;color:#fff}.booth-pic-wa:hover{background:#096433}
+.booth-pic-wechat{background:#fff;border:1px solid #d9cbc2;color:var(--xb-ink,#35120a)}.booth-pic-wechat:hover{background:#faf6f3}
+.booth-pic-wa:focus-visible,.booth-pic-wechat:focus-visible{outline:3px solid #c2410c;outline-offset:2px}
+.booth-pic a.booth-pic-login{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 22px;border:1px solid #c2410c;border-radius:12px;background:#c2410c;color:#fff;font-size:15px;font-weight:700;text-decoration:none}.booth-pic a.booth-pic-login:hover{background:#9a3412;border-color:#9a3412}
+.booth-pic a.booth-pic-login.is-secondary{background:#fff;border-color:#d9cbc2;color:var(--xb-ink,#35120a)}.booth-pic a.booth-pic-login.is-secondary:hover{background:#faf6f3}
+.booth-pic a.booth-pic-login:focus-visible{outline:3px solid #c2410c;outline-offset:2px}
+.booth-pic-actions small{font-weight:500;font-size:13px}
