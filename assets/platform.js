@@ -85,6 +85,18 @@
     `<a class="xb-btn-o" href="${esc(dlHref(i.url))}" download aria-label="${esc(L("Download ","下载 ")+i.title+(meta?" ("+meta+")":""))}">${dl}<span>${L(type==="PDF"?"Download PDF":"Download",type==="PDF"?"下载PDF":"下载")}</span></a></div></li>`}).join("");
   dlBox.closest(".xb-dl-sec")?.classList.remove("is-empty")}).catch(()=>{});
 
+ // Booths are arranged with the exhibition PIC: WhatsApp / WeChat buttons from CMS › Exhibition › Booth PIC contact (never hardcoded).
+ const pic=document.querySelector("[data-booth-pic]");
+ if(pic&&!onPreview)fetch(`${api}/booth-contact`,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(c=>{
+  if(!c?.available)return;
+  const wa=/^https:\/\/wa\.me\/\d+$/.test(c.whatsappUrl||"")?c.whatsappUrl+"?text="+encodeURIComponent(L("Hello, I would like to ask about a booth at IMDX 2027.","您好，我想咨询IMDX 2027的展位。")):"";
+  pic.innerHTML=`<p>${c.name?`${L("Exhibition PIC:","展会负责人：")} <strong>${esc(c.name)}</strong>`:L("Contact our exhibition PIC","联系展会负责人")}</p><div class="booth-pic-actions">`+
+   (wa?`<a class="booth-pic-wa" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">${L("Chat on WhatsApp","WhatsApp联系")}<small>${esc(c.whatsapp)}</small></a>`:"")+
+   (c.wechatId?`<button type="button" class="booth-pic-wechat">${L("Copy WeChat ID","复制微信号")}<small>${esc(c.wechatId)}</small></button>`:"")+`</div><p role="status" class="booth-pic-status"></p>`;
+  pic.querySelector(".booth-pic-wechat")?.addEventListener("click",async()=>{const st=pic.querySelector(".booth-pic-status");
+   try{await navigator.clipboard.writeText(c.wechatId);st.textContent=L("WeChat ID copied. Open WeChat and search for it to add the PIC.","微信号已复制。请打开微信搜索并添加。")}catch{st.textContent=L("Search for this ID in WeChat: ","请在微信中搜索：")+c.wechatId}});
+  pic.hidden=false}).catch(()=>{});
+
  // FR-010/024/026/027: contact & partnership form → lead inbox (consent required, honeypot, server validation).
  const host=document.getElementById("imdx-contact-form");
  if(host){
